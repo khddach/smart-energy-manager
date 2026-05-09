@@ -1,8 +1,12 @@
 com\smartenergy\model\Lectura.class
+com\smartenergy\service\DataInitializer.class
 com\smartenergy\model\Dispositivo.class
+com\smartenergy\service\DispositivoService.class
 com\smartenergy\util\HibernateUtil.class
 com\smartenergy\dao\DispositivoDAO.class
 com\smartenergy\dao\LecturaDAO.class
 com\smartenergy\dao\DispositivoDAOImpl.class
 com\smartenergy\App.class
 com\smartenergy\dao\LecturaDAOImpl.class
+com\smartenergy\service\LecturaService.class
+com\smartenergy\controller\MainController.class

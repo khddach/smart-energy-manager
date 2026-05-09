@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER_LEFT" spacing="12.0" styleClass="view-root"
+       xmlns="http://javafx.com/javafx"
+       xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0"/>
+    </padding>
+    <children>
+        <Label styleClass="view-title" text="Panel"/>
+        <Label styleClass="view-subtitle" text="Resumen general (pendiente de implementar)"/>
+    </children>
+</VBox>
