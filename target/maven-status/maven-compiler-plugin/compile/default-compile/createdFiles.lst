@@ -1,1 +1,8 @@
+com\smartenergy\model\Lectura.class
+com\smartenergy\model\Dispositivo.class
+com\smartenergy\util\HibernateUtil.class
+com\smartenergy\dao\DispositivoDAO.class
+com\smartenergy\dao\LecturaDAO.class
+com\smartenergy\dao\DispositivoDAOImpl.class
 com\smartenergy\App.class
+com\smartenergy\dao\LecturaDAOImpl.class

@@ -1,1 +1,8 @@
 E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\App.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\dao\DispositivoDAO.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\dao\DispositivoDAOImpl.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\dao\LecturaDAO.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\dao\LecturaDAOImpl.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\model\Dispositivo.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\model\Lectura.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\util\HibernateUtil.java
