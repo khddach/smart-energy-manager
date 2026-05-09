@@ -135,9 +135,13 @@ public class DispositivoController implements Initializable {
         Dispositivo draft = new Dispositivo();
         draft.setActivo(true);
         showDispositivoFormDialog(draft, true).ifPresent(d -> {
-            dispositivoService.save(d);
-            refreshTable();
-            tableDispositivos.getSelectionModel().clearSelection();
+            try {
+                dispositivoService.save(d);
+                refreshTable();
+                tableDispositivos.getSelectionModel().clearSelection();
+            } catch (RuntimeException e) {
+                showPersistenceError();
+            }
         });
     }
 
@@ -148,9 +152,13 @@ public class DispositivoController implements Initializable {
             return;
         }
         showDispositivoFormDialog(selected, false).ifPresent(d -> {
-            dispositivoService.update(d);
-            refreshTable();
-            tableDispositivos.getSelectionModel().clearSelection();
+            try {
+                dispositivoService.update(d);
+                refreshTable();
+                tableDispositivos.getSelectionModel().clearSelection();
+            } catch (RuntimeException e) {
+                showPersistenceError();
+            }
         });
     }
 
@@ -174,17 +182,27 @@ public class DispositivoController implements Initializable {
 
         Optional<ButtonType> answer = confirm.showAndWait();
         if (answer.isPresent() && answer.get() == eliminar) {
-            dispositivoService.delete(selected.getId());
-            refreshTable();
-            tableDispositivos.getSelectionModel().clearSelection();
+            try {
+                dispositivoService.delete(selected.getId());
+                refreshTable();
+                tableDispositivos.getSelectionModel().clearSelection();
+            } catch (RuntimeException e) {
+                showPersistenceError();
+            }
         }
     }
 
     private void refreshTable() {
-        List<Dispositivo> desdeBd = dispositivoService.findAll();
-        tableDispositivos.getItems().setAll(desdeBd);
-        lblRecordCount.setText(desdeBd.size()
-                + " dispositivo(s) · lista cargada con consulta real a H2 (sin datos embebidos en la UI)");
+        try {
+            List<Dispositivo> desdeBd = dispositivoService.findAll();
+            tableDispositivos.getItems().setAll(desdeBd);
+            lblRecordCount.setText(desdeBd.size()
+                    + " dispositivo(s) · lista cargada con consulta real a H2 (sin datos embebidos en la UI)");
+        } catch (RuntimeException e) {
+            tableDispositivos.getItems().clear();
+            lblRecordCount.setText("Error al cargar dispositivos");
+            showPersistenceError();
+        }
     }
 
     private void clearDetail() {
@@ -251,23 +269,29 @@ public class DispositivoController implements Initializable {
         guardarBtn.addEventFilter(ActionEvent.ACTION, event -> {
             if (tfNombre.getText() == null || tfNombre.getText().trim().isEmpty()) {
                 event.consume();
-                Alert warn = new Alert(Alert.AlertType.WARNING, "El nombre es obligatorio.");
-                warn.setHeaderText(null);
-                applyDialogStyles(warn.getDialogPane());
-                warn.showAndWait();
+                showValidationError("El nombre es obligatorio.");
+                return;
+            }
+            if (tfTipo.getText() == null || tfTipo.getText().trim().isEmpty()) {
+                event.consume();
+                showValidationError("El tipo es obligatorio.");
                 return;
             }
             String potStr = tfPotencia.getText() == null ? "" : tfPotencia.getText().trim();
-            if (!potStr.isEmpty()) {
-                try {
-                    Double.parseDouble(potStr.replace(',', '.'));
-                } catch (NumberFormatException ex) {
+            if (potStr.isEmpty()) {
+                event.consume();
+                showValidationError("La potencia nominal es obligatoria.");
+                return;
+            }
+            try {
+                double potencia = Double.parseDouble(potStr.replace(',', '.'));
+                if (potencia <= 0) {
                     event.consume();
-                    Alert warn = new Alert(Alert.AlertType.WARNING, "Potencia inválida: use un número (ej. 150 o 2200).");
-                    warn.setHeaderText(null);
-                    applyDialogStyles(warn.getDialogPane());
-                    warn.showAndWait();
+                    showValidationError("La potencia nominal debe ser un número positivo.");
                 }
+            } catch (NumberFormatException ex) {
+                event.consume();
+                showValidationError("Potencia inválida: usa un número positivo (ej. 150 o 2200).");
             }
         });
 
@@ -281,15 +305,26 @@ public class DispositivoController implements Initializable {
             out.setId(template.getId());
         }
         out.setNombre(tfNombre.getText().trim());
-        out.setTipo(tfTipo.getText() == null ? null : tfTipo.getText().trim());
+        out.setTipo(tfTipo.getText().trim());
         String potStr = tfPotencia.getText() == null ? "" : tfPotencia.getText().trim();
-        if (potStr.isEmpty()) {
-            out.setPotenciaNominalW(null);
-        } else {
-            out.setPotenciaNominalW(Double.parseDouble(potStr.replace(',', '.')));
-        }
+        out.setPotenciaNominalW(Double.parseDouble(potStr.replace(',', '.')));
         out.setActivo(cbActivo.isSelected());
         return Optional.of(out);
+    }
+
+    private void showValidationError(String msg) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, msg);
+        alert.setHeaderText("Validación de formulario");
+        applyDialogStyles(alert.getDialogPane());
+        alert.showAndWait();
+    }
+
+    private void showPersistenceError() {
+        Alert alert = new Alert(Alert.AlertType.ERROR,
+                "Ocurrió un error al guardar o recuperar datos. Intenta de nuevo.");
+        alert.setHeaderText("Error de persistencia");
+        applyDialogStyles(alert.getDialogPane());
+        alert.showAndWait();
     }
 
     private static void applyDialogStyles(DialogPane pane) {

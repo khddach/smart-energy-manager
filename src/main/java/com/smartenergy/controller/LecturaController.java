@@ -156,10 +156,14 @@ public class LecturaController implements Initializable {
         DispositivoFiltroOpcion seleccion = comboDispositivoFiltro.getValue();
         comboDispositivoFiltro.getItems().clear();
         comboDispositivoFiltro.getItems().add(DispositivoFiltroOpcion.todos());
-        for (Dispositivo d : dispositivoService.findAll()) {
-            if (d.getId() != null && d.getNombre() != null) {
-                comboDispositivoFiltro.getItems().add(new DispositivoFiltroOpcion(d.getId(), d.getNombre()));
+        try {
+            for (Dispositivo d : dispositivoService.findAll()) {
+                if (d.getId() != null && d.getNombre() != null) {
+                    comboDispositivoFiltro.getItems().add(new DispositivoFiltroOpcion(d.getId(), d.getNombre()));
+                }
             }
+        } catch (RuntimeException e) {
+            showPersistenceError();
         }
         if (seleccion != null && comboDispositivoFiltro.getItems().contains(seleccion)) {
             comboDispositivoFiltro.setValue(seleccion);
@@ -196,17 +200,24 @@ public class LecturaController implements Initializable {
         DispositivoFiltroOpcion filtro = comboDispositivoFiltro.getValue();
         Long dispositivoId = filtro != null ? filtro.id() : null;
 
-        List<Lectura> lecturas;
-        if (dispositivoId == null) {
-            lecturas = lecturaService.findByFechaBetween(inicio, fin);
-        } else {
-            lecturas = lecturaService.findByDispositivoAndFechaBetween(dispositivoId, inicio, fin);
-        }
+        try {
+            List<Lectura> lecturas;
+            if (dispositivoId == null) {
+                lecturas = lecturaService.findByFechaBetween(inicio, fin);
+            } else {
+                lecturas = lecturaService.findByDispositivoAndFechaBetween(dispositivoId, inicio, fin);
+            }
 
-        tableLecturas.getItems().setAll(lecturas);
-        lblHint.setText(lecturas.size() + " lectura(s) · consulta H2 con filtro de fechas"
-                + (dispositivoId == null ? "" : " y dispositivo"));
-        actualizarTotales(lecturas);
+            tableLecturas.getItems().setAll(lecturas);
+            lblHint.setText(lecturas.size() + " lectura(s) · consulta H2 con filtro de fechas"
+                    + (dispositivoId == null ? "" : " y dispositivo"));
+            actualizarTotales(lecturas);
+        } catch (RuntimeException e) {
+            tableLecturas.getItems().clear();
+            actualizarTotales(List.of());
+            lblHint.setText("Error al aplicar filtros.");
+            showPersistenceError();
+        }
     }
 
     private void actualizarTotales(List<Lectura> lecturas) {
@@ -226,9 +237,15 @@ public class LecturaController implements Initializable {
 
     @FXML
     private void onNuevaLectura() {
-        List<Dispositivo> dispositivos = dispositivoService.findAll().stream()
-                .filter(d -> d.getId() != null)
-                .toList();
+        List<Dispositivo> dispositivos;
+        try {
+            dispositivos = dispositivoService.findAll().stream()
+                    .filter(d -> d.getId() != null)
+                    .toList();
+        } catch (RuntimeException e) {
+            showPersistenceError();
+            return;
+        }
         if (dispositivos.isEmpty()) {
             Alert a = new Alert(Alert.AlertType.INFORMATION, "Crea al menos un dispositivo antes de registrar lecturas.");
             a.setHeaderText(null);
@@ -317,18 +334,32 @@ public class LecturaController implements Initializable {
         guardarBtn.addEventFilter(ActionEvent.ACTION, event -> {
             if (comboDisp.getValue() == null || comboDisp.getValue().getId() == null) {
                 event.consume();
-                showWarn("Selecciona un dispositivo.");
+                showValidationError("Debes seleccionar un dispositivo.");
+                return;
+            }
+            String kwhRaw = tfKwh.getText() == null ? "" : tfKwh.getText().trim();
+            if (kwhRaw.isEmpty()) {
+                event.consume();
+                showValidationError("El consumo en kWh es obligatorio.");
                 return;
             }
             Double kwh = parseKwh(tfKwh.getText());
-            if (kwh == null || kwh < 0) {
+            if (kwh == null || kwh <= 0) {
                 event.consume();
-                showWarn("Introduce un consumo en kWh válido (número ≥ 0).");
+                showValidationError("El consumo kWh debe ser un número positivo.");
                 return;
             }
             if (dpFecha.getValue() == null) {
                 event.consume();
-                showWarn("Selecciona una fecha.");
+                showValidationError("La fecha de lectura es obligatoria.");
+                return;
+            }
+
+            LocalDateTime fechaHora = LocalDateTime.of(
+                    dpFecha.getValue(), LocalTime.of(spHora.getValue(), spMinuto.getValue()));
+            if (fechaHora.isAfter(LocalDateTime.now())) {
+                event.consume();
+                showValidationError("La fecha/hora de la lectura no puede ser futura.");
             }
         });
 
@@ -348,9 +379,13 @@ public class LecturaController implements Initializable {
         lectura.setFechaHora(fechaHora);
         lectura.setCosteEuros(round5(kwh * PRECIO_KWH_EUR));
 
-        lecturaService.save(lectura);
-        recargarComboDispositivos();
-        aplicarFiltros();
+        try {
+            lecturaService.save(lectura);
+            recargarComboDispositivos();
+            aplicarFiltros();
+        } catch (RuntimeException e) {
+            showPersistenceError();
+        }
     }
 
     private static Double parseKwh(String raw) {
@@ -379,11 +414,19 @@ public class LecturaController implements Initializable {
         return nf.format(value);
     }
 
-    private void showWarn(String msg) {
-        Alert warn = new Alert(Alert.AlertType.WARNING, msg);
-        warn.setHeaderText(null);
-        applyDialogStyles(warn.getDialogPane());
-        warn.showAndWait();
+    private void showValidationError(String msg) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, msg);
+        alert.setHeaderText("Validación de formulario");
+        applyDialogStyles(alert.getDialogPane());
+        alert.showAndWait();
+    }
+
+    private void showPersistenceError() {
+        Alert alert = new Alert(Alert.AlertType.ERROR,
+                "Ocurrió un error de persistencia al acceder a los datos. Intenta de nuevo.");
+        alert.setHeaderText("Error de persistencia");
+        applyDialogStyles(alert.getDialogPane());
+        alert.showAndWait();
     }
 
     private static void applyDialogStyles(DialogPane pane) {
