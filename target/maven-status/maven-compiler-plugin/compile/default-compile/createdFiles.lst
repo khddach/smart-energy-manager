@@ -7,6 +7,7 @@ com\smartenergy\dao\DispositivoDAO.class
 com\smartenergy\controller\DispositivoController.class
 com\smartenergy\service\LecturaService.class
 com\smartenergy\controller\LecturaController$2.class
+com\smartenergy\service\ConsumoAlertaService.class
 com\smartenergy\dao\LecturaDAO.class
 com\smartenergy\dao\DispositivoDAOImpl.class
 com\smartenergy\App.class

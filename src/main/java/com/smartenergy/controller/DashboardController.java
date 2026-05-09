@@ -1,6 +1,7 @@
 package com.smartenergy.controller;
 
 import com.smartenergy.model.Lectura;
+import com.smartenergy.service.ConsumoAlertaService;
 import com.smartenergy.service.DispositivoService;
 import com.smartenergy.service.LecturaService;
 import javafx.collections.FXCollections;
@@ -33,6 +34,7 @@ public class DashboardController implements Initializable {
 
     private final LecturaService lecturaService;
     private final DispositivoService dispositivoService;
+    private final ConsumoAlertaService consumoAlertaService;
 
     @FXML
     private Label lblMesActual;
@@ -58,9 +60,14 @@ public class DashboardController implements Initializable {
     @FXML
     private Label lblChartHint;
 
-    public DashboardController(LecturaService lecturaService, DispositivoService dispositivoService) {
+    @FXML
+    private Label lblAlertaConsumo;
+
+    public DashboardController(LecturaService lecturaService, DispositivoService dispositivoService,
+                               ConsumoAlertaService consumoAlertaService) {
         this.lecturaService = Objects.requireNonNull(lecturaService);
         this.dispositivoService = Objects.requireNonNull(dispositivoService);
+        this.consumoAlertaService = Objects.requireNonNull(consumoAlertaService);
     }
 
     @Override
@@ -72,13 +79,27 @@ public class DashboardController implements Initializable {
         Objects.requireNonNull(barChart, "barChart");
         Objects.requireNonNull(xAxis, "xAxis");
         Objects.requireNonNull(yAxis, "yAxis");
+        Objects.requireNonNull(lblAlertaConsumo, "lblAlertaConsumo");
 
         refresh();
     }
 
     public void refresh() {
+        actualizarBannerAlerta();
         cargarResumenMesActual();
         cargarChartUltimos7Dias();
+    }
+
+    private void actualizarBannerAlerta() {
+        if (consumoAlertaService.isAlertaActiva()) {
+            lblAlertaConsumo.setVisible(true);
+            lblAlertaConsumo.setManaged(true);
+            lblAlertaConsumo.setText(consumoAlertaService.getMensajeActual());
+        } else {
+            lblAlertaConsumo.setVisible(false);
+            lblAlertaConsumo.setManaged(false);
+            lblAlertaConsumo.setText("");
+        }
     }
 
     private void cargarResumenMesActual() {

@@ -2,6 +2,7 @@ package com.smartenergy.controller;
 
 import com.smartenergy.model.Dispositivo;
 import com.smartenergy.model.Lectura;
+import com.smartenergy.service.ConsumoAlertaService;
 import com.smartenergy.service.DispositivoService;
 import com.smartenergy.service.LecturaService;
 import javafx.beans.property.SimpleStringProperty;
@@ -28,9 +29,14 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.stage.Modality;
 import javafx.stage.StageStyle;
+import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
 
+import java.io.File;
+import java.io.IOException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -51,6 +57,7 @@ public class LecturaController implements Initializable {
 
     private final LecturaService lecturaService;
     private final DispositivoService dispositivoService;
+    private final ConsumoAlertaService consumoAlertaService;
 
     @FXML
     private TableView<Lectura> tableLecturas;
@@ -88,9 +95,14 @@ public class LecturaController implements Initializable {
     @FXML
     private Button btnNuevaLectura;
 
-    public LecturaController(LecturaService lecturaService, DispositivoService dispositivoService) {
+    @FXML
+    private Button btnExportarCsv;
+
+    public LecturaController(LecturaService lecturaService, DispositivoService dispositivoService,
+                             ConsumoAlertaService consumoAlertaService) {
         this.lecturaService = Objects.requireNonNull(lecturaService);
         this.dispositivoService = Objects.requireNonNull(dispositivoService);
+        this.consumoAlertaService = Objects.requireNonNull(consumoAlertaService);
     }
 
     @Override
@@ -381,10 +393,59 @@ public class LecturaController implements Initializable {
 
         try {
             lecturaService.save(lectura);
+            consumoAlertaService.recalcularAlerta();
             recargarComboDispositivos();
             aplicarFiltros();
         } catch (RuntimeException e) {
             showPersistenceError();
+        }
+    }
+
+    @FXML
+    private void onExportarCsv() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Guardar lecturas filtradas (CSV)");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV (*.csv)", "*.csv"));
+        chooser.setInitialFileName("lecturas_filtradas_" + LocalDate.now() + ".csv");
+
+        File target = chooser.showSaveDialog(
+                tableLecturas != null && tableLecturas.getScene() != null ? tableLecturas.getScene().getWindow() : null
+        );
+        if (target == null) {
+            return;
+        }
+
+        StringBuilder csv = new StringBuilder();
+        csv.append("fecha_hora;dispositivo;consumo_kwh;coste_euros").append(System.lineSeparator());
+        for (Lectura l : tableLecturas.getItems()) {
+            String fh = l.getFechaHora() == null ? "" : FECHA_HORA_TABLA.format(l.getFechaHora());
+            String disp = "";
+            if (l.getDispositivo() != null && l.getDispositivo().getNombre() != null) {
+                disp = l.getDispositivo().getNombre();
+            }
+            String kwh = l.getConsumoKwh() == null ? "" : formatNumber(l.getConsumoKwh(), 3);
+            String eur = l.getCosteEuros() == null ? "" : formatNumber(l.getCosteEuros(), 3);
+
+            csv.append(escapeCsv(fh)).append(';')
+                    .append(escapeCsv(disp)).append(';')
+                    .append(escapeCsv(kwh)).append(';')
+                    .append(escapeCsv(eur))
+                    .append(System.lineSeparator());
+        }
+
+        try {
+            Files.writeString(target.toPath(), csv.toString(), StandardCharsets.UTF_8);
+            Alert ok = new Alert(Alert.AlertType.INFORMATION,
+                    "CSV exportado correctamente en:\n" + target.getAbsolutePath());
+            ok.setHeaderText("Exportación completada");
+            applyDialogStyles(ok.getDialogPane());
+            ok.showAndWait();
+        } catch (IOException e) {
+            Alert err = new Alert(Alert.AlertType.ERROR,
+                    "No se pudo guardar el fichero CSV. Verifica permisos e inténtalo de nuevo.");
+            err.setHeaderText("Error al exportar CSV");
+            applyDialogStyles(err.getDialogPane());
+            err.showAndWait();
         }
     }
 
@@ -412,6 +473,17 @@ public class LecturaController implements Initializable {
         nf.setMinimumFractionDigits(fractionDigits);
         nf.setMaximumFractionDigits(fractionDigits);
         return nf.format(value);
+    }
+
+    private static String escapeCsv(String v) {
+        if (v == null) {
+            return "";
+        }
+        boolean mustQuote = v.contains(";") || v.contains("\"") || v.contains("\n") || v.contains("\r");
+        if (!mustQuote) {
+            return v;
+        }
+        return "\"" + v.replace("\"", "\"\"") + "\"";
     }
 
     private void showValidationError(String msg) {

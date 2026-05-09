@@ -3,6 +3,7 @@ package com.smartenergy;
 import com.smartenergy.dao.DispositivoDAOImpl;
 import com.smartenergy.dao.LecturaDAOImpl;
 import com.smartenergy.service.DataInitializer;
+import com.smartenergy.service.ConsumoAlertaService;
 import com.smartenergy.service.DispositivoService;
 import com.smartenergy.service.LecturaService;
 import com.smartenergy.controller.MainController;
@@ -22,12 +23,14 @@ public class App extends Application {
     public void start(Stage stage) throws IOException {
         DispositivoService dispositivoService = new DispositivoService(new DispositivoDAOImpl());
         LecturaService lecturaService = new LecturaService(new LecturaDAOImpl());
+        ConsumoAlertaService consumoAlertaService = new ConsumoAlertaService(lecturaService);
         new DataInitializer(dispositivoService, lecturaService).initializeIfEmpty();
+        consumoAlertaService.recalcularAlerta();
 
         FXMLLoader loader = new FXMLLoader(App.class.getResource(MAIN_FXML));
         loader.setControllerFactory(type -> {
             if (type == MainController.class) {
-                return new MainController(dispositivoService, lecturaService);
+                return new MainController(dispositivoService, lecturaService, consumoAlertaService);
             }
             try {
                 return type.getDeclaredConstructor().newInstance();

@@ -34,6 +34,8 @@
                         </VBox>
                     </children>
                 </HBox>
+                <Label fx:id="lblAlertaConsumo" managed="false" styleClass="alert-banner"
+                       text="Consumo anómalo detectado." visible="false" wrapText="true"/>
             </children>
         </VBox>
 

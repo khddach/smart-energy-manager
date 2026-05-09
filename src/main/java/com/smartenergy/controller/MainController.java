@@ -2,6 +2,7 @@ package com.smartenergy.controller;
 
 import com.smartenergy.service.DispositivoService;
 import com.smartenergy.service.LecturaService;
+import com.smartenergy.service.ConsumoAlertaService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -23,6 +24,7 @@ public class MainController implements Initializable {
 
     private final DispositivoService dispositivoService;
     private final LecturaService lecturaService;
+    private final ConsumoAlertaService consumoAlertaService;
 
     @FXML
     private StackPane contentPane;
@@ -36,9 +38,11 @@ public class MainController implements Initializable {
     @FXML
     private Button btnLecturas;
 
-    public MainController(DispositivoService dispositivoService, LecturaService lecturaService) {
+    public MainController(DispositivoService dispositivoService, LecturaService lecturaService,
+                          ConsumoAlertaService consumoAlertaService) {
         this.dispositivoService = Objects.requireNonNull(dispositivoService);
         this.lecturaService = Objects.requireNonNull(lecturaService);
+        this.consumoAlertaService = Objects.requireNonNull(consumoAlertaService);
     }
 
     @Override
@@ -91,13 +95,13 @@ public class MainController implements Initializable {
 
     private Object createChildController(Class<?> type) {
         if (type == DashboardController.class) {
-            return new DashboardController(lecturaService, dispositivoService);
+            return new DashboardController(lecturaService, dispositivoService, consumoAlertaService);
         }
         if (type == DispositivoController.class) {
             return new DispositivoController(dispositivoService);
         }
         if (type == LecturaController.class) {
-            return new LecturaController(lecturaService, dispositivoService);
+            return new LecturaController(lecturaService, dispositivoService, consumoAlertaService);
         }
         try {
             return type.getDeclaredConstructor().newInstance();
