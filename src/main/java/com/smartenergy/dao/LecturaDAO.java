@@ -21,5 +21,7 @@ public interface LecturaDAO {
 
     List<Lectura> findByFechaBetween(LocalDateTime desde, LocalDateTime hasta);
 
+    List<Lectura> findByDispositivoAndFechaBetween(Long dispositivoId, LocalDateTime desde, LocalDateTime hasta);
+
     Double calcularConsumoTotalPorDispositivo(Long dispositivoId);
 }

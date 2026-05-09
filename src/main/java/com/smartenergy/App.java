@@ -5,6 +5,8 @@ import com.smartenergy.dao.LecturaDAOImpl;
 import com.smartenergy.service.DataInitializer;
 import com.smartenergy.service.DispositivoService;
 import com.smartenergy.service.LecturaService;
+import com.smartenergy.controller.MainController;
+import com.smartenergy.util.HibernateUtil;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -23,6 +25,16 @@ public class App extends Application {
         new DataInitializer(dispositivoService, lecturaService).initializeIfEmpty();
 
         FXMLLoader loader = new FXMLLoader(App.class.getResource(MAIN_FXML));
+        loader.setControllerFactory(type -> {
+            if (type == MainController.class) {
+                return new MainController(dispositivoService, lecturaService);
+            }
+            try {
+                return type.getDeclaredConstructor().newInstance();
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
         Scene scene = new Scene(loader.load(), 920, 640);
         scene.getStylesheets().add(App.class.getResource("/styles/styles.css").toExternalForm());
 
@@ -31,6 +43,11 @@ public class App extends Application {
         stage.setMinHeight(480);
         stage.setScene(scene);
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        HibernateUtil.shutdown();
     }
 
     public static void main(String[] args) {

@@ -4,9 +4,16 @@ com\smartenergy\model\Dispositivo.class
 com\smartenergy\service\DispositivoService.class
 com\smartenergy\util\HibernateUtil.class
 com\smartenergy\dao\DispositivoDAO.class
+com\smartenergy\controller\DispositivoController.class
+com\smartenergy\service\LecturaService.class
+com\smartenergy\controller\LecturaController$2.class
 com\smartenergy\dao\LecturaDAO.class
 com\smartenergy\dao\DispositivoDAOImpl.class
 com\smartenergy\App.class
 com\smartenergy\dao\LecturaDAOImpl.class
-com\smartenergy\service\LecturaService.class
+com\smartenergy\controller\LecturaController$1.class
+com\smartenergy\controller\LecturaController$DispositivoFiltroOpcion.class
+com\smartenergy\controller\DispositivoController$1.class
+com\smartenergy\controller\LecturaController.class
 com\smartenergy\controller\MainController.class
+com\smartenergy\controller\DashboardController.class

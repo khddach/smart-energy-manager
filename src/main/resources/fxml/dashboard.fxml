@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="14.0" styleClass="page-dashboard"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.smartenergy.controller.DashboardController">
+    <padding>
+        <Insets bottom="8.0" left="4.0" right="4.0" top="4.0"/>
+    </padding>
+    <children>
+        <VBox spacing="6.0" styleClass="page-hero">
+            <padding>
+                <Insets bottom="16.0" left="16.0" right="16.0" top="18.0"/>
+            </padding>
+            <children>
+                <Label styleClass="page-eyebrow" text="RESUMEN · MES ACTUAL"/>
+                <HBox alignment="CENTER_LEFT" spacing="16.0">
+                    <children>
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label styleClass="view-title" text="Panel"/>
+                                <Label fx:id="lblMesActual" styleClass="db-hint" text="Cargando métricas…"/>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+
+        <HBox spacing="12.0">
+            <children>
+                <VBox spacing="6.0" styleClass="metric-card" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets bottom="14.0" left="14.0" right="14.0" top="14.0"/>
+                    </padding>
+                    <children>
+                        <Label styleClass="metric-label" text="kWh (mes actual)"/>
+                        <Label fx:id="lblKwhMes" styleClass="metric-value" text="—"/>
+                    </children>
+                </VBox>
+                <VBox spacing="6.0" styleClass="metric-card" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets bottom="14.0" left="14.0" right="14.0" top="14.0"/>
+                    </padding>
+                    <children>
+                        <Label styleClass="metric-label" text="Coste (€) (mes actual)"/>
+                        <Label fx:id="lblCosteMes" styleClass="metric-value" text="—"/>
+                    </children>
+                </VBox>
+                <VBox spacing="6.0" styleClass="metric-card" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets bottom="14.0" left="14.0" right="14.0" top="14.0"/>
+                    </padding>
+                    <children>
+                        <Label styleClass="metric-label" text="Dispositivos activos"/>
+                        <Label fx:id="lblDispositivosActivos" styleClass="metric-value" text="—"/>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+
+        <StackPane styleClass="chart-card" VBox.vgrow="ALWAYS">
+            <padding>
+                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
+            </padding>
+            <children>
+                <VBox spacing="10.0">
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <children>
+                                <Label styleClass="detail-section-title" text="Consumo diario (últimos 7 días)"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="lblChartHint" styleClass="detail-hint" text="Suma de todas las lecturas"/>
+                            </children>
+                        </HBox>
+                        <BarChart fx:id="barChart" animated="false" legendVisible="false" styleClass="bar-chart-modern">
+                            <xAxis>
+                                <CategoryAxis fx:id="xAxis" tickLabelRotation="0.0"/>
+                            </xAxis>
+                            <yAxis>
+                                <NumberAxis fx:id="yAxis" label="kWh"/>
+                            </yAxis>
+                        </BarChart>
+                    </children>
+                </VBox>
+            </children>
+        </StackPane>
+    </children>
+</VBox>
+

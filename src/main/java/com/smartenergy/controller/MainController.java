@@ -1,5 +1,7 @@
 package com.smartenergy.controller;
 
+import com.smartenergy.service.DispositivoService;
+import com.smartenergy.service.LecturaService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -15,9 +17,12 @@ import java.util.ResourceBundle;
 
 public class MainController implements Initializable {
 
-    private static final String FXML_PANEL = "/fxml/panel.fxml";
+    private static final String FXML_PANEL = "/fxml/dashboard.fxml";
     private static final String FXML_DISPOSITIVOS = "/fxml/dispositivos.fxml";
     private static final String FXML_LECTURAS = "/fxml/lecturas.fxml";
+
+    private final DispositivoService dispositivoService;
+    private final LecturaService lecturaService;
 
     @FXML
     private StackPane contentPane;
@@ -30,6 +35,11 @@ public class MainController implements Initializable {
 
     @FXML
     private Button btnLecturas;
+
+    public MainController(DispositivoService dispositivoService, LecturaService lecturaService) {
+        this.dispositivoService = Objects.requireNonNull(dispositivoService);
+        this.lecturaService = Objects.requireNonNull(lecturaService);
+    }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -64,10 +74,35 @@ public class MainController implements Initializable {
             throw new IllegalStateException("Recurso FXML no encontrado: " + resourcePath);
         }
         try {
-            Parent view = new FXMLLoader(url).load();
+            FXMLLoader loader = new FXMLLoader(url);
+            if (FXML_PANEL.equals(resourcePath) || FXML_DISPOSITIVOS.equals(resourcePath) || FXML_LECTURAS.equals(resourcePath)) {
+                loader.setControllerFactory(this::createChildController);
+            }
+            Parent view = loader.load();
+            Object controller = loader.getController();
+            if (controller instanceof DashboardController dashboardController) {
+                dashboardController.refresh();
+            }
             contentPane.getChildren().setAll(view);
         } catch (IOException e) {
             throw new UncheckedIOException("Error al cargar " + resourcePath, e);
+        }
+    }
+
+    private Object createChildController(Class<?> type) {
+        if (type == DashboardController.class) {
+            return new DashboardController(lecturaService, dispositivoService);
+        }
+        if (type == DispositivoController.class) {
+            return new DispositivoController(dispositivoService);
+        }
+        if (type == LecturaController.class) {
+            return new LecturaController(lecturaService, dispositivoService);
+        }
+        try {
+            return type.getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("No se pudo crear el controlador: " + type.getName(), e);
         }
     }
 

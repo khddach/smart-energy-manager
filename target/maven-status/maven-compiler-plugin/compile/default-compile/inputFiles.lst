@@ -1,4 +1,7 @@
 E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\App.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\controller\DashboardController.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\controller\DispositivoController.java
+E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\controller\LecturaController.java
 E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\controller\MainController.java
 E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\dao\DispositivoDAO.java
 E:\estudiar\IdeaProjects\smart-energy-manager\src\main\java\com\smartenergy\dao\DispositivoDAOImpl.java

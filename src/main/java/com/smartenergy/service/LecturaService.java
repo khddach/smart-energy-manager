@@ -42,6 +42,11 @@ public class LecturaService {
         return lecturaDAO.findByFechaBetween(desde, hasta);
     }
 
+    public List<Lectura> findByDispositivoAndFechaBetween(Long dispositivoId, LocalDateTime desde,
+                                                          LocalDateTime hasta) {
+        return lecturaDAO.findByDispositivoAndFechaBetween(dispositivoId, desde, hasta);
+    }
+
     public Double calcularConsumoTotalPorDispositivo(Long dispositivoId) {
         return lecturaDAO.calcularConsumoTotalPorDispositivo(dispositivoId);
     }
